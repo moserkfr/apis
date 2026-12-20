@@ -1,0 +1,21 @@
+[project]
+name = "apis"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Manosh S", email = "manoshsuresh@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "geopandas>=1.2.1",
+    "h3>=4.5.1",
+    "shapely>=2.2.0",
+]
+
+[project.scripts]
+apis = "apis:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

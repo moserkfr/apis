@@ -11,6 +11,7 @@ dependencies = [
     "geopandas>=1.2.1",
     "h3>=4.5.1",
     "pyarrow>=27.0.0",
+    "rasterio>=1.5.2",
     "shapely>=2.2.0",
 ]
 

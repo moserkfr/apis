@@ -1,0 +1,47 @@
+# Provenance of every data layer in Apis. Edit this file by hand; it is the source of truth.
+# `python -m apis.provenance` checks it against the real data files.
+
+[[layer]]
+layer_id = "grid"
+name = "Kerala H3 grid (res 7)"
+columns = ["area_km2", "coverage"]
+units = "area_km2: km²; coverage: fraction 0-1"
+source = "DataMeet India community, via geoBoundaries (gbOpen IND ADM1)"
+url = "https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/"
+license = "CC BY 2.5 IN"
+attribution = "Boundary: DataMeet India community, via geoBoundaries"
+data_date = "2011"
+retrieved_on = "2026-12-22"
+method = "All res-7 cells overlapping Kerala; areas and coverage measured in EPSG:6933"
+limitations = "State boundary as drawn in 2011"
+raw_file = "data/raw/india_adm1.geojson"
+
+[[layer]]
+layer_id = "population"
+name = "Population 2018 (WorldPop)"
+columns = ["pop_total", "pop_in_region", "n_pixels", "density_per_km2"]
+units = "people; n_pixels: count; density_per_km2: people per km²"
+source = "WorldPop, India 2018, unconstrained, not UN-adjusted (ind_ppp_2018.tif)"
+url = "https://data.worldpop.org/GIS/Population/Global_2000_2020/2018/IND/"
+license = "CC BY 4.0"
+attribution = "Population: WorldPop (www.worldpop.org), University of Southampton"
+data_date = "2018"
+retrieved_on = "2026-12-22"
+method = "Each 100 m pixel added to the cell containing its centre"
+limitations = "Modelled, not counted: census totals spread over pixels, so some people are placed in nearly empty areas"
+raw_file = "data/raw/worldpop/ind_ppp_2018.tif"
+
+[[layer]]
+layer_id = "population_check"
+name = "Population cross-check (Kontur)"
+columns = ["kontur_pop", "pop_ratio", "low_confidence"]
+units = "kontur_pop: people; pop_ratio: larger/smaller source; low_confidence: true/false"
+source = "Kontur Population, India, release 2022-06-30 (GHSL + Facebook HRSL)"
+url = "https://data.humdata.org/dataset/kontur-population-india"
+license = "CC BY (version not stated)"
+attribution = "Population check: Kontur, via Humanitarian Data Exchange"
+data_date = "2022-06-30"
+retrieved_on = "2026-12-22"
+method = "Res-8 cells summed to their res-7 parent; low_confidence if sources differ 2x or more and the larger is at least 500 people"
+limitations = "Release is about 4 years newer than the 2018 layer; res-8 cells do not exactly fill their res-7 parent (about 7% of area)"
+raw_file = "data/raw/kontur_population_IN_20220630.gpkg"

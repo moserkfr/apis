@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "earthengine-api>=1.7.57",
     "geopandas>=1.2.1",
     "h3>=4.5.1",
     "pyarrow>=27.0.0",

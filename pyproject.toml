@@ -1,7 +1,7 @@
 [project]
 name = "apis"
 version = "0.1.0"
-description = "Add your description here"
+description = "Shared H3 hexagon data layer for Liquid Galaxy, with provenance"
 readme = "README.md"
 authors = [
     { name = "Manosh S", email = "manoshsuresh@gmail.com" }

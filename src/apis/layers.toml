@@ -4,6 +4,7 @@
 [[layer]]
 layer_id = "grid"
 name = "Kerala H3 grid (res 7)"
+stored_in = "cells"
 columns = ["area_km2", "coverage"]
 units = "area_km2: km²; coverage: fraction 0-1"
 source = "DataMeet India community, via geoBoundaries (gbOpen IND ADM1)"
@@ -19,6 +20,7 @@ raw_file = "data/raw/india_adm1.geojson"
 [[layer]]
 layer_id = "population"
 name = "Population 2018 (WorldPop)"
+stored_in = "cells"
 columns = ["pop_total", "pop_in_region", "n_pixels", "density_per_km2"]
 units = "people; n_pixels: count; density_per_km2: people per km²"
 source = "WorldPop, India 2018, unconstrained, not UN-adjusted (ind_ppp_2018.tif)"
@@ -34,6 +36,7 @@ raw_file = "data/raw/worldpop/ind_ppp_2018.tif"
 [[layer]]
 layer_id = "population_check"
 name = "Population cross-check (Kontur)"
+stored_in = "cells"
 columns = ["kontur_pop", "pop_ratio", "low_confidence"]
 units = "kontur_pop: people; pop_ratio: larger/smaller source; low_confidence: true/false"
 source = "Kontur Population, India, release 2022-06-30 (GHSL + Facebook HRSL)"
@@ -45,3 +48,35 @@ retrieved_on = "2026-12-22"
 method = "Res-8 cells summed to their res-7 parent; low_confidence if sources differ 2x or more and the larger is at least 500 people"
 limitations = "Release is about 4 years newer than the 2018 layer; res-8 cells do not exactly fill their res-7 parent (about 7% of area)"
 raw_file = "data/raw/kontur_population_IN_20220630.gpkg"
+
+[[layer]]
+layer_id = "flood"
+name = "Flooded share, 21 Aug 2018 (Sentinel-1)"
+stored_in = "cells"
+columns = ["observed_frac", "land_frac", "flooded_frac"]
+units = "fractions 0-1; flooded_frac is empty where the radar did not see enough of the cell; land_frac 0 with observed_frac 1 means lake or sea, not dry land"
+source = "Copernicus Sentinel-1 GRD (VH, IW, orbit 165), JRC Global Surface Water v1.4, NASADEM elevation, all via Google Earth Engine"
+url = "https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD"
+license = "Copernicus open data; NASADEM: free for any use"
+attribution = "Contains modified Copernicus Sentinel data 2017-2018. Permanent water: EC JRC/Google. NASADEM (NASA JPL, 2020), doi:10.5067/MEaSUREs/NASADEM/NASADEM_HGT.001"
+data_date = "2018-08-21"
+retrieved_on = "2026-12-23"
+method = "UN-SPIDER change detection: 21 Aug 2018 against the median of 15 Jul - 15 Sep 2017, ratio above 1.25, minus permanent water, slopes of 5 degrees or more (NASADEM averaged to 90 m), and patches under 8 pixels"
+limitations = "A few days after the peak. Northern Kerala mostly not seen. Land that is also wet in a normal monsoon is not counted: a dry-season baseline gave about 24% more flooded area in the three districts checked"
+raw_file = "data/processed/kerala_res7_flood_2018-08-21.parquet"
+
+[[layer]]
+layer_id = "hospitals"
+name = "Hospitals (OpenStreetMap)"
+stored_in = "hospitals"
+columns = ["osm_id", "name", "lat", "lng", "kind"]
+units = "lat, lng: degrees (WGS84); kind: hospital, health_centre, ayush, clinic, animal, not_a_hospital or unnamed"
+source = "OpenStreetMap, everything tagged amenity=hospital, via the Overpass API"
+url = "https://overpass-api.de/"
+license = "ODbL 1.0"
+attribution = "Hospitals: © OpenStreetMap contributors (openstreetmap.org/copyright)"
+data_date = "2026-12-23"
+retrieved_on = "2026-12-23"
+method = "Kept those inside the Kerala boundary; buildings and campuses reduced to a centre point; same name within 300 m counted once; kind guessed from the name"
+limitations = "Mapped by volunteers, so some are missing. The hospital tag is used loosely: use kind to pick real hospitals, and expect a few wrong guesses. Shows 2026, not 2018. Says nothing about beds or whether a hospital was working"
+raw_file = "data/raw/osm_hospitals_kerala.json"

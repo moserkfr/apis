@@ -8,12 +8,15 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "duckdb>=2.0.1",
     "earthengine-api>=1.7.57",
+    "fastapi>=0.168.4",
     "geopandas>=1.2.1",
     "h3>=4.5.1",
     "pyarrow>=27.0.0",
     "rasterio>=1.5.2",
     "shapely>=2.2.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]

@@ -30,6 +30,7 @@ RATIO = 1.25           # UN-SPIDER threshold
 SMOOTH_M = 50          # smoothing radius in metres
 WATER_MONTHS = 10      # wet at least 10 months a year = permanent water
 MAX_SLOPE_DEG = 5      # steeper ground: dark means radar shadow, not flood
+SLOPE_M = 90           # measure slope over 90 m: finer elevation data is noisy on flat land
 MIN_PATCH_PX = 8       # ignore isolated specks smaller than this
 UTM = "EPSG:32643"     # metre-based projection for Kerala
 MIN_OBSERVED = 0.5     # a cell counts as "seen" if at least half was observed
@@ -49,7 +50,19 @@ def radar(start: str, end: str) -> ee.ImageCollection:
     )
 
 
-def flood_image(flood_day: str, base_start: str, base_end: str) -> ee.Image:
+def elevation(terrain: str) -> ee.Image:
+    """Ground height in metres. HydroSHEDS is kept only to compare against."""
+    if terrain == "hydrosheds":
+        return ee.Image("WWF/HydroSHEDS/03VFDEM")
+    return (  # NASADEM has 30 m pixels: average them to SLOPE_M first
+        ee.Image("NASA/NASADEM_HGT/001").select("elevation")
+        .reduceResolution(ee.Reducer.mean(), maxPixels=64)
+        .reproject(crs="EPSG:4326", scale=SLOPE_M)
+    )
+
+
+def flood_image(flood_day: str, base_start: str, base_end: str,
+                terrain: str = "nasadem") -> ee.Image:
     """Three 0/1 bands: observed, land, flooded."""
     next_day = str((pd.Timestamp(flood_day) + pd.Timedelta(days=1)).date())
     after = radar(flood_day, next_day).mosaic()
@@ -65,7 +78,7 @@ def flood_image(flood_day: str, base_start: str, base_end: str) -> ee.Image:
         ee.Image("JRC/GSW1_4/GlobalSurfaceWater").select("seasonality")
         .unmask(0, False).gte(WATER_MONTHS)
     )
-    gentle = ee.Terrain.slope(ee.Image("WWF/HydroSHEDS/03VFDEM")).unmask(0, False).lt(MAX_SLOPE_DEG)
+    gentle = ee.Terrain.slope(elevation(terrain)).unmask(0, False).lt(MAX_SLOPE_DEG)
 
     land = observed.And(permanent.Not())
     candidate = dark.And(land).And(gentle)
@@ -169,10 +182,18 @@ def main() -> None:
     p.add_argument("--base-start", default="2017-07-15")
     p.add_argument("--base-end", default="2017-09-16")
     p.add_argument("--scale", type=int, default=20, help="pixel size in metres")
+    p.add_argument("--compare-terrain", action="store_true",
+                   help="district check with both elevation datasets; saves nothing")
     p.add_argument("--limit", type=int, help="only the first N cells, for a quick test")
     a = p.parse_args()
 
     ee.Initialize()
+    if a.compare_terrain:
+        for terrain in ("hydrosheds", "nasadem"):
+            print(f"\n{terrain}")
+            compare_districts(flood_image(a.flood_day, a.base_start, a.base_end, terrain), a.scale)
+        return
+
     image = flood_image(a.flood_day, a.base_start, a.base_end)
     cells = pd.read_parquet(a.population)["hex_id"].tolist()[: a.limit]
 
